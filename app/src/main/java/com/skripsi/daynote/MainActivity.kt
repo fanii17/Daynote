@@ -3,183 +3,117 @@ package com.skripsi.daynote
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateListOf
 import com.skripsi.daynote.ui.screens.HomeScreen
-import com.skripsi.daynote.ui.screens.KegiatanScreen
+import com.skripsi.daynote.ui.screens.Kegiatan
 import com.skripsi.daynote.ui.screens.KegiatanFormScreen
 import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var homeScreen: HomeScreen
-    private lateinit var kegiatanScreen: KegiatanScreen
+    private val daftarKegiatan = mutableStateListOf<Kegiatan>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        homeScreen = HomeScreen(this)
-        setContentView(homeScreen.rootView)
+        setContent {
+            MaterialTheme {
+                HomeScreen(
+                    daftarKegiatan = daftarKegiatan,
 
-        kegiatanScreen = KegiatanScreen(this)
+                    onTambahKegiatan = {
+                        startActivity(
+                            Intent(this, KegiatanFormScreen::class.java)
+                        )
+                    },
 
-        val btnAddTask =
-            homeScreen.rootView.findViewById<android.widget.Button>(
-                R.id.btnAddTask
-            )
+                    onStatusChanged = { index, selesai ->
+                        ubahStatus(index, selesai)
+                    },
 
-        btnAddTask.setOnClickListener {
-            val intent = Intent(this, KegiatanFormScreen::class.java)
-            startActivity(intent)
+                    onDelete = { index ->
+                        hapusKegiatan(index)
+                    },
+
+                    onEdit = { index ->
+                        val intent = Intent(
+                            this,
+                            KegiatanFormScreen::class.java
+                        )
+                        intent.putExtra("index_kegiatan", index)
+                        startActivity(intent)
+                    }
+                )
+            }
         }
 
-        tampilkanKegiatan()
+        muatKegiatan()
     }
 
     override fun onResume() {
         super.onResume()
-
-        if (::homeScreen.isInitialized) {
-            tampilkanKegiatan()
-        }
+        muatKegiatan()
     }
 
-    private fun tampilkanKegiatan() {
-
-        val activeContainer = homeScreen.activeTaskContainer
-        val completedContainer = homeScreen.completedTaskContainer
-
-        kegiatanScreen.bersihkan(activeContainer)
-        kegiatanScreen.bersihkan(completedContainer)
-
+    private fun muatKegiatan() {
         val prefs = getSharedPreferences("DaynoteData", MODE_PRIVATE)
-
-        val daftarKegiatan = JSONArray(
+        val data = JSONArray(
             prefs.getString("daftar_kegiatan", "[]")
         )
 
-        val totalKegiatan = daftarKegiatan.length()
-        var kegiatanSelesai = 0
+        daftarKegiatan.clear()
 
-        for (i in 0 until totalKegiatan) {
-            if (daftarKegiatan.getJSONObject(i)
-                    .optBoolean("selesai", false)
-            ) {
-                kegiatanSelesai++
-            }
-        }
+        for (i in 0 until data.length()) {
+            val item = data.getJSONObject(i)
 
-        homeScreen.updateProgress(totalKegiatan, kegiatanSelesai)
-
-        if (totalKegiatan == 0) {
-            activeContainer.addView(TextView(this).apply {
-                text = "Belum ada kegiatan. Tambahkan kegiatan pertamamu!"
-                textSize = 14f
-                setPadding(18, 18, 18, 18)
-                gravity = Gravity.CENTER_VERTICAL
-            })
-
-            completedContainer.addView(TextView(this).apply {
-                text = "Belum ada kegiatan yang selesai."
-                setPadding(18, 18, 18, 18)
-            })
-
-            return
-        }
-
-        for (i in 0 until totalKegiatan) {
-
-            val kegiatan = daftarKegiatan.getJSONObject(i)
-            val selesai = kegiatan.optBoolean("selesai", false)
-
-            val targetContainer = if (selesai) {
-                completedContainer
-            } else {
-                activeContainer
-            }
-
-            kegiatanScreen.tampilkan(
-                container = targetContainer,
-                nama = kegiatan.optString("nama"),
-                deskripsi = kegiatan.optString("deskripsi"),
-                selesai = selesai,
-
-                onStatusChanged = { isChecked ->
-
-                    val dataLama =
-                        prefs.getString("daftar_kegiatan", "[]")
-
-                    val daftarBaru = JSONArray(dataLama)
-
-                    if (i < daftarBaru.length()) {
-                        daftarBaru.getJSONObject(i)
-                            .put("selesai", isChecked)
-
-                        prefs.edit()
-                            .putString(
-                                "daftar_kegiatan",
-                                daftarBaru.toString()
-                            )
-                            .apply()
-
-                        tampilkanKegiatan()
-                    }
-                },
-
-                onDelete = {
-
-                    val dataLama =
-                        prefs.getString("daftar_kegiatan", "[]")
-
-                    val daftarBaru = JSONArray(dataLama)
-                    val hasil = JSONArray()
-
-                    for (j in 0 until daftarBaru.length()) {
-                        if (j != i) {
-                            hasil.put(daftarBaru.getJSONObject(j))
-                        }
-                    }
-
-                    prefs.edit()
-                        .putString("daftar_kegiatan", hasil.toString())
-                        .apply()
-
-                    Toast.makeText(
-                        this,
-                        "Kegiatan dihapus",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    tampilkanKegiatan()
-                },
-
-                onEdit = {
-
-                    val intent = Intent(
-                        this,
-                        KegiatanFormScreen::class.java
-                    )
-
-                    intent.putExtra("index_kegiatan", i)
-                    startActivity(intent)
-                }
+            daftarKegiatan.add(
+                Kegiatan(
+                    nama = item.optString("nama"),
+                    deskripsi = item.optString("deskripsi"),
+                    selesai = item.optBoolean("selesai", false)
+                )
             )
         }
+    }
 
-        if (activeContainer.childCount == 0) {
-            activeContainer.addView(TextView(this).apply {
-                text = "Semua kegiatan sudah selesai!"
-                setPadding(18, 18, 18, 18)
-            })
+    private fun ubahStatus(index: Int, selesai: Boolean) {
+        val data = ambilData()
+        if (index !in 0 until data.length()) return
+
+        data.getJSONObject(index).put("selesai", selesai)
+        simpanData(data)
+        muatKegiatan()
+    }
+
+    private fun hapusKegiatan(index: Int) {
+        val dataLama = ambilData()
+        val dataBaru = JSONArray()
+
+        for (i in 0 until dataLama.length()) {
+            if (i != index) {
+                dataBaru.put(dataLama.getJSONObject(i))
+            }
         }
 
-        if (completedContainer.childCount == 0) {
-            completedContainer.addView(TextView(this).apply {
-                text = "Belum ada kegiatan yang selesai."
-                setPadding(18, 18, 18, 18)
-            })
-        }
+        simpanData(dataBaru)
+        muatKegiatan()
+    }
+
+    private fun ambilData(): JSONArray {
+        val prefs = getSharedPreferences("DaynoteData", MODE_PRIVATE)
+        return JSONArray(
+            prefs.getString("daftar_kegiatan", "[]")
+        )
+    }
+
+    private fun simpanData(data: JSONArray) {
+        val prefs = getSharedPreferences("DaynoteData", MODE_PRIVATE)
+        prefs.edit()
+            .putString("daftar_kegiatan", data.toString())
+            .apply()
     }
 }
