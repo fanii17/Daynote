@@ -1,10 +1,15 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.ksp)
+        alias(libs.plugins.android.application)
+        alias(libs.plugins.ksp)
+        alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "com.skripsi.daynote"
+
+    buildFeatures {
+        compose = true
+    }
     compileSdk {
         version = release(37)
     }

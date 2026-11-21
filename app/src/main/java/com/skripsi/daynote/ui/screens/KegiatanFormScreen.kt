@@ -1,66 +1,160 @@
+
 package com.skripsi.daynote.ui.screens
 
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
-import com.skripsi.daynote.R
 
 class KegiatanFormScreen : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_kegiatan_form)
 
-        val etNama = findViewById<EditText>(R.id.etNamaKegiatan)
-        val etDeskripsi = findViewById<EditText>(R.id.etDeskripsi)
-        val btnSimpan = findViewById<Button>(R.id.btnSimpan)
+        val indexEdit = intent.getIntExtra("index_kegiatan", -1)
 
-        btnSimpan.setOnClickListener {
-            val nama = etNama.text.toString().trim()
-            val deskripsi = etDeskripsi.text.toString().trim()
+        val prefs = getSharedPreferences("DaynoteData", MODE_PRIVATE)
+        val daftarKegiatan = JSONArray(
+            prefs.getString("daftar_kegiatan", "[]")
+        )
 
-            if (nama.isEmpty()) {
-                etNama.error = "Nama kegiatan wajib diisi"
-            } else {
+        val namaAwal: String
+        val deskripsiAwal: String
 
-                // Mengambil penyimpanan sebelumnya
-                val prefs = getSharedPreferences(
-                    "DaynoteData",
-                    MODE_PRIVATE
-                )
+        if (indexEdit >= 0 && indexEdit < daftarKegiatan.length()) {
+            val kegiatan = daftarKegiatan.getJSONObject(indexEdit)
+            namaAwal = kegiatan.optString("nama")
+            deskripsiAwal = kegiatan.optString("deskripsi")
+        } else {
+            namaAwal = ""
+            deskripsiAwal = ""
+        }
 
-                val dataLama = prefs.getString(
-                    "daftar_kegiatan",
-                    "[]"
-                )
+        setContent {
+            var nama by rememberSaveable {
+                mutableStateOf(namaAwal)
+            }
+            var deskripsi by rememberSaveable {
+                mutableStateOf(deskripsiAwal)
+            }
+            var errorNama by rememberSaveable {
+                mutableStateOf(false)
+            }
 
-                val daftarKegiatan = JSONArray(dataLama)
+            MaterialTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = if (indexEdit >= 0) {
+                            "Edit Kegiatan"
+                        } else {
+                            "Tambah Kegiatan"
+                        },
+                        style = MaterialTheme.typography.headlineSmall
+                    )
 
-                // Membuat data kegiatan baru
-                val kegiatanBaru = JSONObject()
-                kegiatanBaru.put("nama", nama)
-                kegiatanBaru.put("deskripsi", deskripsi)
-                kegiatanBaru.put("selesai", false)
+                    OutlinedTextField(
+                        value = nama,
+                        onValueChange = {
+                            nama = it
+                            errorNama = false
+                        },
+                        label = { Text("Nama Kegiatan") },
+                        isError = errorNama,
+                        supportingText = {
+                            if (errorNama) {
+                                Text("Nama kegiatan wajib diisi")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                // Menambahkan ke daftar
-                daftarKegiatan.put(kegiatanBaru)
+                    OutlinedTextField(
+                        value = deskripsi,
+                        onValueChange = { deskripsi = it },
+                        label = { Text("Deskripsi") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                // Menyimpan daftar ke HP
-                prefs.edit()
-                    .putString("daftar_kegiatan", daftarKegiatan.toString())
-                    .apply()
+                    Button(
+                        onClick = {
+                            if (nama.trim().isEmpty()) {
+                                errorNama = true
+                            } else {
+                                val dataTerbaru = JSONArray(
+                                    prefs.getString(
+                                        "daftar_kegiatan",
+                                        "[]"
+                                    )
+                                )
 
-                Toast.makeText(
-                    this,
-                    "Kegiatan berhasil disimpan",
-                    Toast.LENGTH_SHORT
-                ).show()
+                                if (
+                                    indexEdit >= 0 &&
+                                    indexEdit < dataTerbaru.length()
+                                ) {
+                                    val kegiatan =
+                                        dataTerbaru.getJSONObject(indexEdit)
 
-                finish()
+                                    kegiatan.put("nama", nama.trim())
+                                    kegiatan.put(
+                                        "deskripsi",
+                                        deskripsi.trim()
+                                    )
+                                } else {
+                                    val kegiatanBaru = JSONObject().apply {
+                                        put("nama", nama.trim())
+                                        put("deskripsi", deskripsi.trim())
+                                        put("selesai", false)
+                                    }
+
+                                    dataTerbaru.put(kegiatanBaru)
+                                }
+
+                                prefs.edit()
+                                    .putString(
+                                        "daftar_kegiatan",
+                                        dataTerbaru.toString()
+                                    )
+                                    .apply()
+
+                                Toast.makeText(
+                                    this@KegiatanFormScreen,
+                                    "Kegiatan berhasil disimpan",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                                finish()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF52785F),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("Simpan")
+                    }
+                }
             }
         }
     }

@@ -1,58 +1,104 @@
+
 package com.skripsi.daynote.ui.components
 
-import android.content.Context
-import android.view.Gravity
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-class KegiatanItem(
-    private val context: Context
+private val SageGreen = Color(0xFF52785F)
+private val DarkText = Color(0xFF26352B)
+private val MutedText = Color(0xFF78847B)
+
+@Composable
+fun KegiatanItem(
+    nama: String,
+    deskripsi: String,
+    selesai: Boolean,
+    onStatusChanged: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
 ) {
-    fun createView(
-        nama: String,
-        deskripsi: String,
-        selesai: Boolean,
-        onStatusChanged: (Boolean) -> Unit,
-        onDelete: () -> Unit
-    ): LinearLayout {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = nama,
+                color = DarkText
+            )
 
-        val layout = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 16, 24, 16)
-        }
+            Text(
+                text = deskripsi,
+                color = MutedText
+            )
 
-        val tvNama = TextView(context).apply {
-            text = nama
-            textSize = 18f
-        }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = selesai,
+                    onCheckedChange = onStatusChanged,
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = SageGreen,
+                        uncheckedColor = SageGreen
+                    )
+                )
 
-        val tvDeskripsi = TextView(context).apply {
-            text = deskripsi
-            textSize = 14f
-        }
+                Text(
+                    text = "Tandai selesai",
+                    color = DarkText
+                )
+            }
 
-        val checkBox = CheckBox(context).apply {
-            text = "Tandai selesai"
-            isChecked = selesai
-            setOnCheckedChangeListener { _, checked ->
-                onStatusChanged(checked)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(
+                    onClick = onEdit,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SageGreen
+                    )
+                ) {
+                    Text("Edit")
+                }
+
+                Button(
+                    onClick = onDelete,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF8A6B63)
+                    )
+                ) {
+                    Text("Hapus")
+                }
             }
         }
-
-        val btnHapus = Button(context).apply {
-            text = "Hapus"
-            setOnClickListener {
-                onDelete()
-            }
-        }
-
-        layout.addView(tvNama)
-        layout.addView(tvDeskripsi)
-        layout.addView(checkBox)
-        layout.addView(btnHapus)
-
-        return layout
     }
 }

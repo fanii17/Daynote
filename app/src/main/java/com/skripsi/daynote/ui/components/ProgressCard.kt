@@ -1,27 +1,36 @@
 
 package com.skripsi.daynote.ui.components
 
-import android.view.View
-import android.widget.ProgressBar
-import android.widget.TextView
-import com.skripsi.daynote.R
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import kotlin.math.roundToInt
 
-class ProgressCard(view: View) {
+@Composable
+fun ProgressCard(
+    total: Int,
+    selesai: Int
+) {
+    val progress = if (total > 0) {
+        selesai.toFloat() / total
+    } else {
+        0f
+    }
 
-    private val tvProgress: TextView =
-        view.findViewById(R.id.tvProgress)
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(text = "${(progress * 100).roundToInt()}% Completed")
 
-    private val progressBar: ProgressBar =
-        view.findViewById(R.id.progressBar)
-
-    fun updateProgress(total: Int, selesai: Int) {
-        val progress = if (total > 0) {
-            (selesai * 100) / total
-        } else {
-            0
-        }
-
-        tvProgress.text = "$progress% Completed"
-        progressBar.progress = progress
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF52785F),
+            trackColor = Color(0xFFE8EFE8)
+        )
     }
 }
