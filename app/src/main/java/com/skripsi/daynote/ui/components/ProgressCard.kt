@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.skripsi.daynote.R
+import kotlin.math.roundToInt
 
 class ProgressCard(view: View) {
 
@@ -16,7 +17,7 @@ class ProgressCard(view: View) {
 
     fun updateProgress(total: Int, selesai: Int) {
         val progress = if (total > 0) {
-            (selesai * 100) / total
+            (selesai * 100.0 / total).roundToInt()
         } else {
             0
         }

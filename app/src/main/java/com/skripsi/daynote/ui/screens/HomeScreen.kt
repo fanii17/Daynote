@@ -1,3 +1,4 @@
+
 package com.skripsi.daynote.ui.screens
 
 import android.app.Activity
@@ -11,14 +12,13 @@ class HomeScreen(activity: Activity) {
     val rootView: View =
         activity.layoutInflater.inflate(R.layout.activity_main, null)
 
-    private val taskContainer: LinearLayout =
-        rootView.findViewById(R.id.taskContainer)
+    val activeTaskContainer: LinearLayout =
+        rootView.findViewById(R.id.activeTaskContainer)
+
+    val completedTaskContainer: LinearLayout =
+        rootView.findViewById(R.id.completedTaskContainer)
 
     private val progressCard = ProgressCard(rootView)
-
-    fun getTaskContainer(): LinearLayout {
-        return taskContainer
-    }
 
     fun updateProgress(total: Int, selesai: Int) {
         progressCard.updateProgress(total, selesai)

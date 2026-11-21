@@ -26,7 +26,9 @@ class MainActivity : AppCompatActivity() {
         kegiatanScreen = KegiatanScreen(this)
 
         val btnAddTask =
-            homeScreen.rootView.findViewById<android.widget.Button>(R.id.btnAddTask)
+            homeScreen.rootView.findViewById<android.widget.Button>(
+                R.id.btnAddTask
+            )
 
         btnAddTask.setOnClickListener {
             val intent = Intent(this, KegiatanFormScreen::class.java)
@@ -45,18 +47,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun tampilkanKegiatan() {
-        val taskContainer = homeScreen.getTaskContainer()
-        kegiatanScreen.bersihkan(taskContainer)
+
+        val activeContainer = homeScreen.activeTaskContainer
+        val completedContainer = homeScreen.completedTaskContainer
+
+        kegiatanScreen.bersihkan(activeContainer)
+        kegiatanScreen.bersihkan(completedContainer)
 
         val prefs = getSharedPreferences("DaynoteData", MODE_PRIVATE)
-        val data = prefs.getString("daftar_kegiatan", "[]")
-        val daftarKegiatan = JSONArray(data)
+
+        val daftarKegiatan = JSONArray(
+            prefs.getString("daftar_kegiatan", "[]")
+        )
 
         val totalKegiatan = daftarKegiatan.length()
         var kegiatanSelesai = 0
 
         for (i in 0 until totalKegiatan) {
-            if (daftarKegiatan.getJSONObject(i).optBoolean("selesai", false)) {
+            if (daftarKegiatan.getJSONObject(i)
+                    .optBoolean("selesai", false)
+            ) {
                 kegiatanSelesai++
             }
         }
@@ -64,34 +74,54 @@ class MainActivity : AppCompatActivity() {
         homeScreen.updateProgress(totalKegiatan, kegiatanSelesai)
 
         if (totalKegiatan == 0) {
-            val kosong = TextView(this).apply {
-                text = "No activities yet. Add your first activity!"
+            activeContainer.addView(TextView(this).apply {
+                text = "Belum ada kegiatan. Tambahkan kegiatan pertamamu!"
                 textSize = 14f
                 setPadding(18, 18, 18, 18)
                 gravity = Gravity.CENTER_VERTICAL
-            }
-            taskContainer.addView(kosong)
+            })
+
+            completedContainer.addView(TextView(this).apply {
+                text = "Belum ada kegiatan yang selesai."
+                setPadding(18, 18, 18, 18)
+            })
+
             return
         }
 
         for (i in 0 until totalKegiatan) {
+
             val kegiatan = daftarKegiatan.getJSONObject(i)
+            val selesai = kegiatan.optBoolean("selesai", false)
+
+            val targetContainer = if (selesai) {
+                completedContainer
+            } else {
+                activeContainer
+            }
 
             kegiatanScreen.tampilkan(
-                container = taskContainer,
+                container = targetContainer,
                 nama = kegiatan.optString("nama"),
                 deskripsi = kegiatan.optString("deskripsi"),
-                selesai = kegiatan.optBoolean("selesai", false),
+                selesai = selesai,
 
                 onStatusChanged = { isChecked ->
-                    val dataLama = prefs.getString("daftar_kegiatan", "[]")
+
+                    val dataLama =
+                        prefs.getString("daftar_kegiatan", "[]")
+
                     val daftarBaru = JSONArray(dataLama)
 
                     if (i < daftarBaru.length()) {
-                        daftarBaru.getJSONObject(i).put("selesai", isChecked)
+                        daftarBaru.getJSONObject(i)
+                            .put("selesai", isChecked)
 
                         prefs.edit()
-                            .putString("daftar_kegiatan", daftarBaru.toString())
+                            .putString(
+                                "daftar_kegiatan",
+                                daftarBaru.toString()
+                            )
                             .apply()
 
                         tampilkanKegiatan()
@@ -99,7 +129,10 @@ class MainActivity : AppCompatActivity() {
                 },
 
                 onDelete = {
-                    val dataLama = prefs.getString("daftar_kegiatan", "[]")
+
+                    val dataLama =
+                        prefs.getString("daftar_kegiatan", "[]")
+
                     val daftarBaru = JSONArray(dataLama)
                     val hasil = JSONArray()
 
@@ -120,8 +153,33 @@ class MainActivity : AppCompatActivity() {
                     ).show()
 
                     tampilkanKegiatan()
+                },
+
+                onEdit = {
+
+                    val intent = Intent(
+                        this,
+                        KegiatanFormScreen::class.java
+                    )
+
+                    intent.putExtra("index_kegiatan", i)
+                    startActivity(intent)
                 }
             )
+        }
+
+        if (activeContainer.childCount == 0) {
+            activeContainer.addView(TextView(this).apply {
+                text = "Semua kegiatan sudah selesai!"
+                setPadding(18, 18, 18, 18)
+            })
+        }
+
+        if (completedContainer.childCount == 0) {
+            completedContainer.addView(TextView(this).apply {
+                text = "Belum ada kegiatan yang selesai."
+                setPadding(18, 18, 18, 18)
+            })
         }
     }
 }

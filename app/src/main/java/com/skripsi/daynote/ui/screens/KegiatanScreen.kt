@@ -1,3 +1,4 @@
+
 package com.skripsi.daynote.ui.screens
 
 import android.content.Context
@@ -15,14 +16,16 @@ class KegiatanScreen(context: Context) {
         deskripsi: String,
         selesai: Boolean,
         onStatusChanged: (Boolean) -> Unit,
-        onDelete: () -> Unit
+        onDelete: () -> Unit,
+        onEdit: () -> Unit
     ) {
         val itemView: View = kegiatanItem.createView(
             nama,
             deskripsi,
             selesai,
             onStatusChanged,
-            onDelete
+            onDelete,
+            onEdit
         )
 
         container.addView(itemView)

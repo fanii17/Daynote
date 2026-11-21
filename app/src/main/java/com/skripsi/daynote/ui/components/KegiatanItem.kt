@@ -1,21 +1,21 @@
+
 package com.skripsi.daynote.ui.components
 
 import android.content.Context
-import android.view.Gravity
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 
-class KegiatanItem(
-    private val context: Context
-) {
+class KegiatanItem(private val context: Context) {
+
     fun createView(
         nama: String,
         deskripsi: String,
         selesai: Boolean,
         onStatusChanged: (Boolean) -> Unit,
-        onDelete: () -> Unit
+        onDelete: () -> Unit,
+        onEdit: () -> Unit
     ): LinearLayout {
 
         val layout = LinearLayout(context).apply {
@@ -41,16 +41,20 @@ class KegiatanItem(
             }
         }
 
+        val btnEdit = Button(context).apply {
+            text = "Edit"
+            setOnClickListener { onEdit() }
+        }
+
         val btnHapus = Button(context).apply {
             text = "Hapus"
-            setOnClickListener {
-                onDelete()
-            }
+            setOnClickListener { onDelete() }
         }
 
         layout.addView(tvNama)
         layout.addView(tvDeskripsi)
         layout.addView(checkBox)
+        layout.addView(btnEdit)
         layout.addView(btnHapus)
 
         return layout
