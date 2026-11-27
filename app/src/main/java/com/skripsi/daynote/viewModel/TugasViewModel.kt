@@ -1,3 +1,4 @@
+// Daynote - ViewModel Tugas
 package com.skripsi.daynote.viewModel
 
 import androidx.lifecycle.ViewModel
