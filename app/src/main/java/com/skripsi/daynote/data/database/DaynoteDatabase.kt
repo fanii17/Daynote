@@ -19,7 +19,7 @@ import com.skripsi.daynote.data.entity.Catatan
         Tugas::class,
         Catatan::class
     ],
-    version = 2,
+    version = 1,
     exportSchema = false
 )
 abstract class DaynoteDatabase : RoomDatabase() {
@@ -43,10 +43,7 @@ abstract class DaynoteDatabase : RoomDatabase() {
                     context.applicationContext,
                     DaynoteDatabase::class.java,
                     "daynote_database"
-                )
-                .fallbackToDestructiveMigration(true)
-                .allowMainThreadQueries()
-                .build()
+                ).build()
 
                 INSTANCE = instance
 

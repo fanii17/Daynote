@@ -14,29 +14,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.skripsi.daynote.data.database.DaynoteDatabase
-import com.skripsi.daynote.data.entity.Tugas
-import com.skripsi.daynote.data.repository.CatatanRepository
-import com.skripsi.daynote.data.repository.KegiatanRepository
-import com.skripsi.daynote.data.repository.TugasRepository
 import com.skripsi.daynote.ui.screens.SettingsScreen
-import com.skripsi.daynote.ui.screens.TugasFormScreen
-import com.skripsi.daynote.ui.screens.TugasScreen
 import com.skripsi.daynote.ui.theme.ThemeMode
-import com.skripsi.daynote.viewModel.DaynoteViewModelFactory
-import com.skripsi.daynote.viewModel.TugasViewModel
 
 @Composable
 fun DaynoteNavGraph(
@@ -46,25 +31,13 @@ fun DaynoteNavGraph(
     modifier: Modifier = Modifier,
     startDestination: String = Screen.Home.route
 ) {
-    val context = LocalContext.current
-    val database = remember { DaynoteDatabase.getDatabase(context) }
-    val tugasRepository = remember { TugasRepository(database.tugasDao()) }
-    val kegiatanRepository = remember { KegiatanRepository(database.kegiatanDao()) }
-    val catatanRepository = remember { CatatanRepository(database.catatanDao()) }
-
-    val factory = remember {
-        DaynoteViewModelFactory(kegiatanRepository, tugasRepository, catatanRepository)
-    }
-
-    val tugasViewModel: TugasViewModel = viewModel(factory = factory)
-    var tugasToEdit by remember { mutableStateOf<Tugas?>(null) }
-
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
         composable(route = Screen.Home.route) {
+            // TODO: Ganti dengan Composable HomeScreen milik anggota tim
             PlaceholderTabScreen(
                 title = "Home",
                 description = "Ringkasan kegiatan, tugas, dan catatan ide hari ini."
@@ -72,6 +45,7 @@ fun DaynoteNavGraph(
         }
 
         composable(route = Screen.Kegiatan.route) {
+            // TODO: Ganti dengan Composable KegiatanScreen milik anggota tim
             PlaceholderTabScreen(
                 title = "Kegiatan",
                 description = "Halaman untuk mengelola jadwal dan kegiatan harian."
@@ -79,37 +53,15 @@ fun DaynoteNavGraph(
         }
 
         composable(route = Screen.Tugas.route) {
-            TugasScreen(
-                viewModel = tugasViewModel,
-                onTambahTugasClick = {
-                    tugasToEdit = null
-                    navController.navigate(Screen.TugasForm.route)
-                },
-                onEditTugasClick = { tugas ->
-                    tugasToEdit = tugas
-                    navController.navigate(Screen.TugasForm.route)
-                }
-            )
-        }
-
-        composable(route = Screen.TugasForm.route) {
-            TugasFormScreen(
-                tugasToEdit = tugasToEdit,
-                onSimpan = { tugas ->
-                    if (tugas.id == 0) {
-                        tugasViewModel.insertTugas(tugas)
-                    } else {
-                        tugasViewModel.updateTugas(tugas)
-                    }
-                    navController.popBackStack()
-                },
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+            // TODO: Ganti dengan Composable TugasScreen milik anggota tim
+            PlaceholderTabScreen(
+                title = "Tugas",
+                description = "Halaman untuk mengelola daftar tugas dan prioritas."
             )
         }
 
         composable(route = Screen.Catatan.route) {
+            // TODO: Ganti dengan Composable CatatanScreen milik anggota tim
             PlaceholderTabScreen(
                 title = "Catatan Ide",
                 description = "Halaman untuk menulis dan menyimpan catatan ide."
@@ -117,6 +69,8 @@ fun DaynoteNavGraph(
         }
 
         composable(route = Screen.Profil.route) {
+            // TODO: Ganti dengan Composable ProfilScreen milik anggota tim,
+            // lalu teruskan callback: onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
             PlaceholderProfilScreen(
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)

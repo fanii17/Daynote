@@ -7,17 +7,14 @@ sealed class Screen(val route: String, val title: String) {
     object Catatan : Screen(route = "catatan", title = "Catatan")
     object Profil : Screen(route = "profil", title = "Profil")
     object Settings : Screen(route = "settings", title = "Pengaturan")
-    object TugasForm : Screen(route = "tugas_form", title = "Form Tugas")
 
     companion object {
-        val bottomBarRoutes: Set<String> by lazy {
-            setOf(
-                Home.route,
-                Kegiatan.route,
-                Tugas.route,
-                Catatan.route,
-                Profil.route
-            )
-        }
+        val bottomBarRoutes: Set<String> = setOf(
+            Home.route,
+            Kegiatan.route,
+            Tugas.route,
+            Catatan.route,
+            Profil.route
+        )
     }
 }
