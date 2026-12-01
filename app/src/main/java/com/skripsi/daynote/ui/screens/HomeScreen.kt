@@ -1,15 +1,13 @@
-
 package com.skripsi.daynote.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.skripsi.daynote.ui.components.ProgressCard
+import com.skripsi.daynote.data.entity.Kegiatan
 
 private val SageGreen = Color(0xFF52785F)
 private val SoftBackground = Color(0xFFF6F8F5)
@@ -28,21 +26,26 @@ private val DarkText = Color(0xFF26352B)
 @Composable
 fun HomeScreen(
     daftarKegiatan: List<Kegiatan>,
-    onTambahKegiatan: () -> Unit,
-    onStatusChanged: (Int, Boolean) -> Unit,
-    onDelete: (Int) -> Unit,
-    onEdit: (Int) -> Unit
+    modifier: Modifier = Modifier
 ) {
     val total = daftarKegiatan.size
-    val selesai = daftarKegiatan.count { it.selesai }
+
+    val selesai = daftarKegiatan.count {
+        it.status == "Selesai"
+    }
+
+    val aktif = daftarKegiatan.count {
+        it.status != "Selesai"
+    }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(SoftBackground)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -67,54 +70,43 @@ fun HomeScreen(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
                 containerColor = SoftGreen
             )
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Today's Progress",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = "Ringkasan Kegiatan",
+                    style = MaterialTheme.typography.titleLarge,
                     color = DarkText
                 )
 
-                ProgressCard(
-                    total = total,
-                    selesai = selesai
+                Text(
+                    text = "Total Kegiatan: $total",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Text(
+                    text = "Kegiatan Aktif: $aktif",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Text(
+                    text = "Kegiatan Selesai: $selesai",
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
         }
 
-        Button(
-            onClick = onTambahKegiatan,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SageGreen
-            )
-        ) {
-            Text(
-                text = "+  Tambah Kegiatan",
-                modifier = Modifier.padding(vertical = 6.dp)
-            )
-        }
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Daftar Kegiatan",
-            style = MaterialTheme.typography.titleLarge,
+            text = "Tetap produktif dan selesaikan kegiatanmu!",
+            style = MaterialTheme.typography.bodyMedium,
             color = DarkText
-        )
-
-        KegiatanScreen(
-            daftarKegiatan = daftarKegiatan,
-            onStatusChanged = onStatusChanged,
-            onDelete = onDelete,
-            onEdit = onEdit,
-            modifier = Modifier.weight(1f)
         )
     }
 }
