@@ -12,9 +12,11 @@ class DaynoteViewModelFactory(
     private val catatanRepository: CatatanRepository
 ) : ViewModelProvider.Factory {
 
+    @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-
         return when {
+            modelClass.isAssignableFrom(HomeViewModel::class.java) ->
+                HomeViewModel(kegiatanRepository, tugasRepository, catatanRepository) as T
 
             modelClass.isAssignableFrom(KegiatanViewModel::class.java) ->
                 KegiatanViewModel(kegiatanRepository) as T

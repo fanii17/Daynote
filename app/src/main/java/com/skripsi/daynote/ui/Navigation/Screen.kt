@@ -1,23 +1,25 @@
 package com.skripsi.daynote.navigation
 
-sealed class Screen(val route: String, val title: String) {
-    object Home : Screen(route = "home", title = "Home")
-    object Kegiatan : Screen(route = "kegiatan", title = "Kegiatan")
-    object Tugas : Screen(route = "tugas", title = "Tugas")
-    object Catatan : Screen(route = "catatan", title = "Catatan")
-    object Profil : Screen(route = "profil", title = "Profil")
-    object Settings : Screen(route = "settings", title = "Pengaturan")
-    object TugasForm : Screen(route = "tugas_form", title = "Form Tugas")
+sealed class Screen(
+    val route: String,
+    val title: String
+) {
+    object Home : Screen("home", "Home")
+    object Kegiatan : Screen("kegiatan", "Kegiatan")
+    object Tugas : Screen("tugas", "Tugas")
+    object Catatan : Screen("catatan", "Catatan")
+    object Profil : Screen("profil", "Profil")
+    object Settings : Screen("settings", "Pengaturan")
+    object EditProfile : Screen("edit_profile", "Edit Profil")
+    object TugasForm : Screen("tugas_form", "Form Tugas")
 
     companion object {
-        val bottomBarRoutes: Set<String> by lazy {
-            setOf(
-                Home.route,
-                Kegiatan.route,
-                Tugas.route,
-                Catatan.route,
-                Profil.route
-            )
-        }
+        val bottomBarRoutes = setOf(
+            Home.route,
+            Kegiatan.route,
+            Tugas.route,
+            Catatan.route,
+            Profil.route
+        )
     }
 }

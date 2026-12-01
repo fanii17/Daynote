@@ -21,6 +21,15 @@ enum class ThemeMode(val label: String, val description: String) {
     DARK("Dark Mode", "Tampilan gelap untuk kenyamanan mata")
 }
 
+data class AppSettingsState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColor: Boolean = false,
+    val compactMode: Boolean = false,
+    val dailyReminder: Boolean = true,
+    val deadlineReminder: Boolean = true,
+    val kegiatanReminder: Boolean = true
+)
+
 class ThemePreferences(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -33,9 +42,42 @@ class ThemePreferences(context: Context) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
     }
 
+    fun getAppSettings(): AppSettingsState {
+        return AppSettingsState(
+            themeMode = getThemeMode(),
+            dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
+            compactMode = prefs.getBoolean(KEY_COMPACT_MODE, false),
+            dailyReminder = prefs.getBoolean(KEY_DAILY_REMINDER, true),
+            deadlineReminder = prefs.getBoolean(KEY_DEADLINE_REMINDER, true),
+            kegiatanReminder = prefs.getBoolean(KEY_KEGIATAN_REMINDER, true)
+        )
+    }
+
+    fun saveAppSettings(settings: AppSettingsState) {
+        prefs.edit()
+            .putString(KEY_THEME_MODE, settings.themeMode.name)
+            .putBoolean(KEY_DYNAMIC_COLOR, settings.dynamicColor)
+            .putBoolean(KEY_COMPACT_MODE, settings.compactMode)
+            .putBoolean(KEY_DAILY_REMINDER, settings.dailyReminder)
+            .putBoolean(KEY_DEADLINE_REMINDER, settings.deadlineReminder)
+            .putBoolean(KEY_KEGIATAN_REMINDER, settings.kegiatanReminder)
+            .apply()
+    }
+
+    fun resetAppSettings(): AppSettingsState {
+        val defaults = AppSettingsState()
+        saveAppSettings(defaults)
+        return defaults
+    }
+
     private companion object {
         const val PREFS_NAME = "daynote_prefs"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        const val KEY_COMPACT_MODE = "compact_mode"
+        const val KEY_DAILY_REMINDER = "daily_reminder"
+        const val KEY_DEADLINE_REMINDER = "deadline_reminder"
+        const val KEY_KEGIATAN_REMINDER = "kegiatan_reminder"
     }
 }
 

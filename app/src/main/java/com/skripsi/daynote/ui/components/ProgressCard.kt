@@ -13,7 +13,8 @@ import kotlin.math.roundToInt
 @Composable
 fun ProgressCard(
     total: Int,
-    selesai: Int
+    selesai: Int,
+    onTambahTugasClick: () -> Unit
 ) {
     val progress = if (total > 0) {
         selesai.toFloat() / total

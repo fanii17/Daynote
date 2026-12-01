@@ -8,40 +8,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.skripsi.daynote.navigation.DaynoteNavGraph
 import com.skripsi.daynote.navigation.Screen
 import com.skripsi.daynote.ui.components.DaynoteBottomBar
 import com.skripsi.daynote.ui.theme.DaynoteTheme
-import com.skripsi.daynote.ui.theme.ThemeMode
-import com.skripsi.daynote.ui.theme.ThemePreferences
+import com.skripsi.daynote.viewModel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val themePreferences = ThemePreferences(applicationContext)
-
         setContent {
-            var themeMode by remember {
-                mutableStateOf(themePreferences.getThemeMode())
-            }
+            val settingsViewModel: SettingsViewModel = viewModel()
+            val settingsState by settingsViewModel.uiState.collectAsState()
 
-            DaynoteTheme(themeMode = themeMode) {
-                DaynoteApp(
-                    currentThemeMode = themeMode,
-                    onThemeModeSelected = { selectedMode ->
-                        themeMode = selectedMode
-                        themePreferences.setThemeMode(selectedMode)
-                    }
-                )
+            DaynoteTheme(
+                themeMode = settingsState.themeMode,
+                dynamicColor = settingsState.dynamicColor
+            ) {
+                DaynoteApp(settingsViewModel = settingsViewModel)
             }
         }
     }
@@ -49,8 +41,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun DaynoteApp(
-    currentThemeMode: ThemeMode,
-    onThemeModeSelected: (ThemeMode) -> Unit
+    settingsViewModel: SettingsViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -70,8 +61,7 @@ fun DaynoteApp(
     ) { innerPadding ->
         DaynoteNavGraph(
             navController = navController,
-            currentThemeMode = currentThemeMode,
-            onThemeModeSelected = onThemeModeSelected,
+            settingsViewModel = settingsViewModel,
             modifier = Modifier.padding(innerPadding)
         )
     }
