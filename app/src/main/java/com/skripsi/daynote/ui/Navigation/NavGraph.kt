@@ -1,6 +1,5 @@
 package com.skripsi.daynote.navigation
 
-import com.skripsi.daynote.ui.screens.HomeScreen
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
@@ -15,12 +14,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+
 import com.skripsi.daynote.data.database.DaynoteDatabase
 import com.skripsi.daynote.data.entity.Kegiatan
 import com.skripsi.daynote.data.entity.Tugas
 import com.skripsi.daynote.data.repository.CatatanRepository
 import com.skripsi.daynote.data.repository.KegiatanRepository
 import com.skripsi.daynote.data.repository.TugasRepository
+
 import com.skripsi.daynote.ui.screens.*
 import com.skripsi.daynote.ui.theme.ThemeMode
 import com.skripsi.daynote.viewModel.*
@@ -62,8 +63,12 @@ fun DaynoteNavGraph(
 
     val tugasViewModel: TugasViewModel = viewModel(factory = factory)
     val kegiatanViewModel: KegiatanViewModel = viewModel(factory = factory)
+    val catatanViewModel: CatatanViewModel = viewModel(factory = factory)
 
     val daftarKegiatan by kegiatanViewModel.allKegiatan
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val daftarCatatan by catatanViewModel.allCatatan
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
     val scope = rememberCoroutineScope()
@@ -76,18 +81,28 @@ fun DaynoteNavGraph(
         mutableStateOf<Kegiatan?>(null)
     }
 
+    var catatanToEditId by remember {
+        mutableStateOf<Int?>(null)
+    }
+
+    var catatanDetailId by remember {
+        mutableStateOf<Int?>(null)
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
 
+        // HOME
         composable(Screen.Home.route) {
             HomeScreen(
                 daftarKegiatan = daftarKegiatan
             )
         }
 
+        // KEGIATAN
         composable(Screen.Kegiatan.route) {
             KegiatanScreen(
                 daftarKegiatan = daftarKegiatan,
@@ -120,6 +135,7 @@ fun DaynoteNavGraph(
             )
         }
 
+        // FORM KEGIATAN
         composable(Screen.KegiatanForm.route) {
             KegiatanFormScreen(
                 kegiatanToEdit = kegiatanToEdit,
@@ -142,13 +158,16 @@ fun DaynoteNavGraph(
             )
         }
 
+        // TUGAS
         composable(Screen.Tugas.route) {
             TugasScreen(
                 viewModel = tugasViewModel,
+
                 onTambahTugasClick = {
                     tugasToEdit = null
                     navController.navigate(Screen.TugasForm.route)
                 },
+
                 onEditTugasClick = { tugas ->
                     tugasToEdit = tugas
                     navController.navigate(Screen.TugasForm.route)
@@ -156,9 +175,11 @@ fun DaynoteNavGraph(
             )
         }
 
+        // FORM TUGAS
         composable(Screen.TugasForm.route) {
             TugasFormScreen(
                 tugasToEdit = tugasToEdit,
+
                 onSimpan = { tugas ->
                     scope.launch {
                         if (tugas.id == 0) {
@@ -170,19 +191,70 @@ fun DaynoteNavGraph(
                         navController.popBackStack()
                     }
                 },
+
                 onNavigateBack = {
                     navController.popBackStack()
                 }
             )
         }
 
+        // CATATAN
         composable(Screen.Catatan.route) {
-            PlaceholderTabScreen(
-                title = "Catatan Ide",
-                description = "Halaman untuk menulis dan menyimpan catatan ide."
+            CatatanScreen(
+                viewModel = catatanViewModel,
+
+                onTambahCatatan = {
+                    catatanToEditId = null
+                    navController.navigate(Screen.CatatanForm.route)
+                },
+
+                onDetailCatatan = { id ->
+                    catatanDetailId = id
+                    navController.navigate(Screen.CatatanDetail.route)
+                },
+
+                onEditCatatan = { id ->
+                    catatanToEditId = id
+                    navController.navigate(Screen.CatatanForm.route)
+                }
             )
         }
 
+        // FORM CATATAN
+        composable(Screen.CatatanForm.route) {
+            CatatanFormScreen(
+                viewModel = catatanViewModel,
+                catatanId = catatanToEditId,
+
+                onSelesai = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // DETAIL CATATAN
+        composable(Screen.CatatanDetail.route) {
+            val catatan = daftarCatatan.find {
+                it.id == catatanDetailId
+            }
+
+            if (catatan != null) {
+                CatatanDetailScreen(
+                    catatan = catatan,
+
+                    onKembali = {
+                        navController.popBackStack()
+                    },
+
+                    onEdit = {
+                        catatanToEditId = catatan.id
+                        navController.navigate(Screen.CatatanForm.route)
+                    }
+                )
+            }
+        }
+
+        // PROFIL
         composable(Screen.Profil.route) {
             PlaceholderProfilScreen(
                 onNavigateToSettings = {
@@ -191,41 +263,17 @@ fun DaynoteNavGraph(
             )
         }
 
+        // PENGATURAN
         composable(Screen.Settings.route) {
             SettingsScreen(
                 currentThemeMode = currentThemeMode,
                 onThemeModeSelected = onThemeModeSelected,
+
                 onNavigateBack = {
                     navController.popBackStack()
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
-    title: String,
-    description: String
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }
 
@@ -242,7 +290,16 @@ private fun PlaceholderProfilScreen(
     ) {
         Text(
             text = "Profil",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Kelola akun dan buka pengaturan aplikasi dari sini.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -255,7 +312,7 @@ private fun PlaceholderProfilScreen(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Text("Buka Pengaturan")
+            Text(text = "Buka Pengaturan")
         }
     }
 }
