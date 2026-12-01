@@ -1,3 +1,4 @@
+
 package com.skripsi.daynote.navigation
 
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,10 +33,14 @@ import com.skripsi.daynote.data.entity.Tugas
 import com.skripsi.daynote.data.repository.CatatanRepository
 import com.skripsi.daynote.data.repository.KegiatanRepository
 import com.skripsi.daynote.data.repository.TugasRepository
+import com.skripsi.daynote.ui.screens.CatatanDetailScreen
+import com.skripsi.daynote.ui.screens.CatatanFormScreen
+import com.skripsi.daynote.ui.screens.CatatanScreen
 import com.skripsi.daynote.ui.screens.SettingsScreen
 import com.skripsi.daynote.ui.screens.TugasFormScreen
 import com.skripsi.daynote.ui.screens.TugasScreen
 import com.skripsi.daynote.ui.theme.ThemeMode
+import com.skripsi.daynote.viewModel.CatatanViewModel
 import com.skripsi.daynote.viewModel.DaynoteViewModelFactory
 import com.skripsi.daynote.viewModel.TugasViewModel
 
@@ -47,23 +53,55 @@ fun DaynoteNavGraph(
     startDestination: String = Screen.Home.route
 ) {
     val context = LocalContext.current
-    val database = remember { DaynoteDatabase.getDatabase(context) }
-    val tugasRepository = remember { TugasRepository(database.tugasDao()) }
-    val kegiatanRepository = remember { KegiatanRepository(database.kegiatanDao()) }
-    val catatanRepository = remember { CatatanRepository(database.catatanDao()) }
+    val database = remember {
+        DaynoteDatabase.getDatabase(context)
+    }
+
+    val tugasRepository = remember {
+        TugasRepository(database.tugasDao())
+    }
+
+    val kegiatanRepository = remember {
+        KegiatanRepository(database.kegiatanDao())
+    }
+
+    val catatanRepository = remember {
+        CatatanRepository(database.catatanDao())
+    }
 
     val factory = remember {
-        DaynoteViewModelFactory(kegiatanRepository, tugasRepository, catatanRepository)
+        DaynoteViewModelFactory(
+            kegiatanRepository,
+            tugasRepository,
+            catatanRepository
+        )
     }
 
     val tugasViewModel: TugasViewModel = viewModel(factory = factory)
-    var tugasToEdit by remember { mutableStateOf<Tugas?>(null) }
+    val catatanViewModel: CatatanViewModel = viewModel(factory = factory)
+
+    var tugasToEdit by remember {
+        mutableStateOf<Tugas?>(null)
+    }
+
+    var catatanToEditId by remember {
+        mutableStateOf<Int?>(null)
+    }
+
+    var catatanDetailId by remember {
+        mutableStateOf<Int?>(null)
+    }
+
+    val daftarCatatan by catatanViewModel.allCatatan.collectAsState(
+        initial = emptyList()
+    )
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
+
         composable(route = Screen.Home.route) {
             PlaceholderTabScreen(
                 title = "Home",
@@ -109,11 +147,54 @@ fun DaynoteNavGraph(
             )
         }
 
+        // Halaman daftar Catatan Ide
         composable(route = Screen.Catatan.route) {
-            PlaceholderTabScreen(
-                title = "Catatan Ide",
-                description = "Halaman untuk menulis dan menyimpan catatan ide."
+            CatatanScreen(
+                viewModel = catatanViewModel,
+                onTambahCatatan = {
+                    catatanToEditId = null
+                    navController.navigate(Screen.CatatanForm.route)
+                },
+                onDetailCatatan = { id ->
+                    catatanDetailId = id
+                    navController.navigate(Screen.CatatanDetail.route)
+                },
+                onEditCatatan = { id ->
+                    catatanToEditId = id
+                    navController.navigate(Screen.CatatanForm.route)
+                }
             )
+        }
+
+        // Halaman tambah dan edit Catatan
+        composable(route = Screen.CatatanForm.route) {
+            CatatanFormScreen(
+                viewModel = catatanViewModel,
+                catatanId = catatanToEditId,
+                onSelesai = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Halaman detail Catatan
+        composable(route = Screen.CatatanDetail.route) {
+            val catatan = daftarCatatan.find {
+                it.id == catatanDetailId
+            }
+
+            if (catatan != null) {
+                CatatanDetailScreen(
+                    catatan = catatan,
+                    onKembali = {
+                        navController.popBackStack()
+                    },
+                    onEdit = {
+                        catatanToEditId = catatan.id
+                        navController.navigate(Screen.CatatanForm.route)
+                    }
+                )
+            }
         }
 
         composable(route = Screen.Profil.route) {
@@ -153,7 +234,9 @@ private fun PlaceholderTabScreen(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
+
         Spacer(modifier = Modifier.height(8.dp))
+
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
@@ -178,19 +261,25 @@ private fun PlaceholderProfilScreen(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
+
         Spacer(modifier = Modifier.height(8.dp))
+
         Text(
             text = "Kelola akun dan buka pengaturan aplikasi dari sini.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
         Spacer(modifier = Modifier.height(20.dp))
+
         Button(onClick = onNavigateToSettings) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = null
             )
+
             Spacer(modifier = Modifier.width(8.dp))
+
             Text(text = "Buka Pengaturan")
         }
     }
