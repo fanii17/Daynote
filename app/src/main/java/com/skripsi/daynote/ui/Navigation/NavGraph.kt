@@ -3,20 +3,8 @@ package com.skripsi.daynote.navigation
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
-<<<<<<< HEAD
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-=======
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,20 +21,11 @@ import com.skripsi.daynote.data.entity.Tugas
 import com.skripsi.daynote.data.repository.CatatanRepository
 import com.skripsi.daynote.data.repository.KegiatanRepository
 import com.skripsi.daynote.data.repository.TugasRepository
-<<<<<<< HEAD
-import com.skripsi.daynote.ui.screens.SettingsScreen
-import com.skripsi.daynote.ui.screens.TugasFormScreen
-import com.skripsi.daynote.ui.screens.TugasScreen
-import com.skripsi.daynote.ui.theme.ThemeMode
-import com.skripsi.daynote.viewModel.DaynoteViewModelFactory
-import com.skripsi.daynote.viewModel.TugasViewModel
-=======
 
 import com.skripsi.daynote.ui.screens.*
 import com.skripsi.daynote.ui.theme.ThemeMode
 import com.skripsi.daynote.viewModel.*
 import kotlinx.coroutines.launch
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 
 @Composable
 fun DaynoteNavGraph(
@@ -57,12 +36,6 @@ fun DaynoteNavGraph(
     startDestination: String = Screen.Home.route
 ) {
     val context = LocalContext.current
-<<<<<<< HEAD
-    val database = remember { DaynoteDatabase.getDatabase(context) }
-    val tugasRepository = remember { TugasRepository(database.tugasDao()) }
-    val kegiatanRepository = remember { KegiatanRepository(database.kegiatanDao()) }
-    val catatanRepository = remember { CatatanRepository(database.catatanDao()) }
-=======
 
     val database = remember {
         DaynoteDatabase.getDatabase(context)
@@ -79,20 +52,23 @@ fun DaynoteNavGraph(
     val catatanRepository = remember {
         CatatanRepository(database.catatanDao())
     }
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 
     val factory = remember {
-        DaynoteViewModelFactory(kegiatanRepository, tugasRepository, catatanRepository)
+        DaynoteViewModelFactory(
+            kegiatanRepository,
+            tugasRepository,
+            catatanRepository
+        )
     }
 
     val tugasViewModel: TugasViewModel = viewModel(factory = factory)
-<<<<<<< HEAD
-    var tugasToEdit by remember { mutableStateOf<Tugas?>(null) }
-=======
     val kegiatanViewModel: KegiatanViewModel = viewModel(factory = factory)
     val catatanViewModel: CatatanViewModel = viewModel(factory = factory)
 
     val daftarKegiatan by kegiatanViewModel.allKegiatan
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val daftarTugas by tugasViewModel.allTugas
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
     val daftarCatatan by catatanViewModel.allCatatan
@@ -115,25 +91,19 @@ fun DaynoteNavGraph(
     var catatanDetailId by remember {
         mutableStateOf<Int?>(null)
     }
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
-<<<<<<< HEAD
-        composable(route = Screen.Home.route) {
-            PlaceholderTabScreen(
-                title = "Home",
-                description = "Ringkasan kegiatan, tugas, dan catatan ide hari ini."
-=======
 
         // HOME
         composable(Screen.Home.route) {
             HomeScreen(
-                daftarKegiatan = daftarKegiatan
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
+                daftarKegiatan = daftarKegiatan,
+                daftarTugas = daftarTugas,
+                daftarCatatan = daftarCatatan
             )
         }
 
@@ -233,16 +203,6 @@ fun DaynoteNavGraph(
             )
         }
 
-<<<<<<< HEAD
-        composable(route = Screen.Catatan.route) {
-            PlaceholderTabScreen(
-                title = "Catatan Ide",
-                description = "Halaman untuk menulis dan menyimpan catatan ide."
-            )
-        }
-
-        composable(route = Screen.Profil.route) {
-=======
         // CATATAN
         composable(Screen.Catatan.route) {
             CatatanScreen(
@@ -300,11 +260,23 @@ fun DaynoteNavGraph(
         }
 
         // PROFIL
+        // PROFIL
         composable(Screen.Profil.route) {
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
-            PlaceholderProfilScreen(
+            ProfilScreen(
+                daftarKegiatan = daftarKegiatan,
+                daftarTugas = daftarTugas,
+                daftarCatatan = daftarCatatan,
+
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
+                },
+
+                onNavigateToAbout = {
+                    navController.navigate(Screen.About.route)
+                },
+
+                onNavigateToHelp = {
+                    navController.navigate(Screen.Help.route)
                 }
             )
         }
@@ -320,68 +292,23 @@ fun DaynoteNavGraph(
                 }
             )
         }
-    }
-}
-
-@Composable
-<<<<<<< HEAD
-private fun PlaceholderTabScreen(
-    title: String,
-    description: String
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-=======
->>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
-private fun PlaceholderProfilScreen(
-    onNavigateToSettings: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Profil",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Kelola akun dan buka pengaturan aplikasi dari sini.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Button(onClick = onNavigateToSettings) {
-            Icon(
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = null
+        // TENTANG DAYNOTE
+        composable(Screen.About.route) {
+            AboutScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Buka Pengaturan")
+        }
+
+// BANTUAN
+        composable(Screen.Help.route) {
+            HelpScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
+
 }

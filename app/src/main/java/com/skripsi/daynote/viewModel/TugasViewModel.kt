@@ -1,4 +1,3 @@
-// Daynote - ViewModel Tugas
 package com.skripsi.daynote.viewModel
 
 import androidx.lifecycle.ViewModel
@@ -21,23 +20,30 @@ class TugasViewModel(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    private val _selectedTab = MutableStateFlow("Belum Selesai")
+    // Tab awal: Semua
+    private val _selectedTab = MutableStateFlow("Semua")
     val selectedTab: StateFlow<String> = _selectedTab.asStateFlow()
 
-    val filteredTugas: Flow<List<Tugas>> = combine(allTugas, _searchQuery, _selectedTab) { list, query, tab ->
-        list.filter { tugas ->
-            val matchesTab = if (tab == "Selesai") {
-                tugas.status == "Selesai"
-            } else {
-                tugas.status != "Selesai"
-            }
-            val matchesQuery = query.isBlank() ||
-                    tugas.namaTugas.contains(query, ignoreCase = true) ||
-                    tugas.mataKuliah.contains(query, ignoreCase = true)
+    // Filter tugas berdasarkan tab dan pencarian
+    val filteredTugas: Flow<List<Tugas>> =
+        combine(allTugas, _searchQuery, _selectedTab) { list, query, tab ->
 
-            matchesTab && matchesQuery
+            list.filter { tugas ->
+
+                val matchesTab = when (tab) {
+                    "Semua" -> true
+                    "Belum Selesai" -> tugas.status != "Selesai"
+                    "Selesai" -> tugas.status == "Selesai"
+                    else -> true
+                }
+
+                val matchesQuery = query.isBlank() ||
+                        tugas.namaTugas.contains(query, ignoreCase = true) ||
+                        tugas.mataKuliah.contains(query, ignoreCase = true)
+
+                matchesTab && matchesQuery
+            }
         }
-    }
 
     fun setSearchQuery(query: String) {
         _searchQuery.value = query
@@ -47,14 +53,20 @@ class TugasViewModel(
         _selectedTab.value = tab
     }
 
-    fun insertTugas(tugas: Tugas, onComplete: () -> Unit = {}) {
+    fun insertTugas(
+        tugas: Tugas,
+        onComplete: () -> Unit = {}
+    ) {
         viewModelScope.launch {
             repository.insert(tugas)
             onComplete()
         }
     }
 
-    fun updateTugas(tugas: Tugas, onComplete: () -> Unit = {}) {
+    fun updateTugas(
+        tugas: Tugas,
+        onComplete: () -> Unit = {}
+    ) {
         viewModelScope.launch {
             repository.update(tugas)
             onComplete()
@@ -68,7 +80,12 @@ class TugasViewModel(
     }
 
     fun toggleStatus(tugas: Tugas) {
-        val statusBaru = if (tugas.status == "Selesai") "Belum Selesai" else "Selesai"
+        val statusBaru = if (tugas.status == "Selesai") {
+            "Belum Selesai"
+        } else {
+            "Selesai"
+        }
+
         updateTugas(tugas.copy(status = statusBaru))
     }
 }
