@@ -45,6 +45,7 @@ fun UpcomingTaskCard(
     modifier: Modifier = Modifier
 ) {
     val isSelesai = tugas.status == "Selesai"
+
     val prioritas = remember(tugas.deadline) {
         PrioritasTugas.hitungPrioritas(tugas.deadline)
     }
@@ -61,7 +62,9 @@ fun UpcomingTaskCard(
             width = 1.dp,
             color = MaterialTheme.colorScheme.outlineVariant
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 1.dp
+        )
     ) {
         Row(
             modifier = Modifier
@@ -69,24 +72,38 @@ fun UpcomingTaskCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            // Indikator warna prioritas
             Box(
                 modifier = Modifier
                     .width(4.dp)
                     .height(48.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(if (isSelesai) MaterialTheme.colorScheme.outlineVariant else prioritas.textColor)
+                    .background(
+                        if (isSelesai) {
+                            MaterialTheme.colorScheme.outlineVariant
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    )
             )
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+
+                    // Mata kuliah
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(
+                            alpha = 0.6f
+                        )
                     ) {
                         Text(
                             text = tugas.mataKuliah.ifBlank { "Umum" },
@@ -95,21 +112,28 @@ fun UpcomingTaskCard(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(
+                                horizontal = 8.dp,
+                                vertical = 3.dp
+                            )
                         )
                     }
 
+                    // Label prioritas
                     if (!isSelesai) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = prioritas.containerColor
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 text = prioritas.label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = prioritas.textColor,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(
+                                    horizontal = 8.dp,
+                                    vertical = 3.dp
+                                )
                             )
                         }
                     }
@@ -117,28 +141,40 @@ fun UpcomingTaskCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
+                // Nama tugas
                 Text(
                     text = tugas.namaTugas,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (isSelesai) TextDecoration.LineThrough else TextDecoration.None,
+                    textDecoration = if (isSelesai) {
+                        TextDecoration.LineThrough
+                    } else {
+                        TextDecoration.None
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Deadline
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Icon(
                         imageVector = Icons.Default.DateRange,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(13.dp)
                     )
+
                     Spacer(modifier = Modifier.width(4.dp))
+
                     Text(
-                        text = tugas.deadline.ifBlank { "Tanpa deadline" },
+                        text = tugas.deadline.ifBlank {
+                            "Tanpa deadline"
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -147,21 +183,30 @@ fun UpcomingTaskCard(
 
             Spacer(modifier = Modifier.width(10.dp))
 
+            // Tombol status selesai
             Box(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isSelesai) MaterialTheme.colorScheme.primary
-                        else Color.Transparent
+                        if (isSelesai) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        }
                     )
                     .border(
                         width = 2.dp,
-                        color = if (isSelesai) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
+                        color = if (isSelesai) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outline
+                        },
                         shape = CircleShape
                     )
-                    .clickable { onToggleStatus(tugas) },
+                    .clickable {
+                        onToggleStatus(tugas)
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 if (isSelesai) {
