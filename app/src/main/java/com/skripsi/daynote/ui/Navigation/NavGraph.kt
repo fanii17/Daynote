@@ -68,6 +68,9 @@ fun DaynoteNavGraph(
     val daftarKegiatan by kegiatanViewModel.allKegiatan
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
+    val daftarTugas by tugasViewModel.allTugas
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+
     val daftarCatatan by catatanViewModel.allCatatan
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -98,7 +101,9 @@ fun DaynoteNavGraph(
         // HOME
         composable(Screen.Home.route) {
             HomeScreen(
-                daftarKegiatan = daftarKegiatan
+                daftarKegiatan = daftarKegiatan,
+                daftarTugas = daftarTugas,
+                daftarCatatan = daftarCatatan
             )
         }
 
@@ -255,10 +260,23 @@ fun DaynoteNavGraph(
         }
 
         // PROFIL
+        // PROFIL
         composable(Screen.Profil.route) {
-            PlaceholderProfilScreen(
+            ProfilScreen(
+                daftarKegiatan = daftarKegiatan,
+                daftarTugas = daftarTugas,
+                daftarCatatan = daftarCatatan,
+
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
+                },
+
+                onNavigateToAbout = {
+                    navController.navigate(Screen.About.route)
+                },
+
+                onNavigateToHelp = {
+                    navController.navigate(Screen.Help.route)
                 }
             )
         }
@@ -274,45 +292,23 @@ fun DaynoteNavGraph(
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun PlaceholderProfilScreen(
-    onNavigateToSettings: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Profil",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Kelola akun dan buka pengaturan aplikasi dari sini.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Button(onClick = onNavigateToSettings) {
-            Icon(
-                imageVector = Icons.Outlined.Settings,
-                contentDescription = null
+        // TENTANG DAYNOTE
+        composable(Screen.About.route) {
+            AboutScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
             )
+        }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Text(text = "Buka Pengaturan")
+// BANTUAN
+        composable(Screen.Help.route) {
+            HelpScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
+
 }

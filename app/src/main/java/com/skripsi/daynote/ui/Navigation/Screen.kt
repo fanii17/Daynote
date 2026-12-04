@@ -1,17 +1,20 @@
-
 package com.skripsi.daynote.navigation
 
 sealed class Screen(val route: String, val title: String) {
-    object Home : Screen(route = "home", title = "Home")
-    object Kegiatan : Screen(route = "kegiatan", title = "Kegiatan")
-    object KegiatanForm : Screen(route = "kegiatan_form", title = "Form Kegiatan")
-    object Tugas : Screen(route = "tugas", title = "Tugas")
-    object Catatan : Screen(route = "catatan", title = "Catatan")
-    object CatatanForm : Screen(route = "catatan_form", title = "Form Catatan")
-    object CatatanDetail : Screen(route = "catatan_detail", title = "Detail Catatan")
-    object Profil : Screen(route = "profil", title = "Profil")
-    object Settings : Screen(route = "settings", title = "Pengaturan")
-    object TugasForm : Screen(route = "tugas_form", title = "Form Tugas")
+    object Home : Screen("home", "Home")
+    object Kegiatan : Screen("kegiatan", "Kegiatan")
+    object KegiatanForm : Screen("kegiatan_form", "Form Kegiatan")
+    object Tugas : Screen("tugas", "Tugas")
+    object Catatan : Screen("catatan", "Catatan")
+    object CatatanForm : Screen("catatan_form", "Form Catatan")
+    object CatatanDetail : Screen("catatan_detail", "Detail Catatan")
+    object Profil : Screen("profil", "Profil")
+    object Settings : Screen("settings", "Pengaturan")
+    object TugasForm : Screen("tugas_form", "Form Tugas")
+
+    // HALAMAN BARU
+    object About : Screen("about", "Tentang Daynote")
+    object Help : Screen("help", "Bantuan")
 
     companion object {
         val bottomBarRoutes: Set<String>

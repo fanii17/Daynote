@@ -3,49 +3,29 @@ package com.skripsi.daynote.ui.screens
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.skripsi.daynote.ui.theme.DaynoteTheme
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import com.skripsi.daynote.ui.theme.ThemeMode
+
+private val Purple = Color(0xFF6C63B5)
+private val LightPurple = Color(0xFFE8E5FA)
+private val Background = Color(0xFFFAF9FD)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,232 +36,352 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val isPreview = LocalInspectionMode.current
-    val prefs = remember(context, isPreview) {
-        if (isPreview) null else context.getSharedPreferences("daynote_prefs", Context.MODE_PRIVATE)
+
+    val prefs = remember {
+        context.getSharedPreferences("daynote_prefs", Context.MODE_PRIVATE)
     }
 
     var reminderEnabled by remember {
-        mutableStateOf(prefs?.getBoolean("daily_reminder", true) ?: true)
+        mutableStateOf(prefs.getBoolean("daily_reminder", true))
     }
+
+    var showBackupDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Pengaturan",
-                        style = MaterialTheme.typography.titleLarge
+                        "Pengaturan",
+                        fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        @Suppress("DEPRECATION")
                         Icon(
-                            imageVector = Icons.Filled.ArrowBack,
+                            Icons.Filled.ArrowBack,
                             contentDescription = "Kembali"
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = MaterialTheme.colorScheme.background
                 )
             )
         }
-    ) { innerPadding ->
+    ) { padding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            SettingsSectionHeader(title = "Tampilan")
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                )
+
+            // TAMPILAN
+            SettingsHeader("Tampilan")
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        RoundedCornerShape(14.dp)
+                    )
+                    .padding(5.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    val themeModes = ThemeMode.values()
-                    themeModes.forEachIndexed { index, mode ->
-                        ThemeOptionRow(
-                            icon = Icons.Outlined.Settings,
-                            title = mode.label,
-                            subtitle = mode.description,
-                            selected = currentThemeMode == mode,
-                            onClick = { onThemeModeSelected(mode) }
-                        )
-                        if (index < themeModes.lastIndex) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                                    .height(1.dp)
-                                    .background(MaterialTheme.colorScheme.outlineVariant)
-                            )
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ThemeButton(
+                        title = "Terang",
+                        selected = currentThemeMode == ThemeMode.LIGHT,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        onThemeModeSelected(ThemeMode.LIGHT)
+                    }
+
+                    ThemeButton(
+                        title = "Gelap",
+                        selected = currentThemeMode == ThemeMode.DARK,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        onThemeModeSelected(ThemeMode.DARK)
+                    }
+
+                    ThemeButton(
+                        title = "Sistem",
+                        selected = currentThemeMode == ThemeMode.SYSTEM,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        onThemeModeSelected(ThemeMode.SYSTEM)
                     }
                 }
             }
 
-            SettingsSectionHeader(title = "Notifikasi")
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                )
-            ) {
+            // NOTIFIKASI
+            SettingsHeader("Notifikasi")
+
+            SettingsCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val newValue = !reminderEnabled
-                            reminderEnabled = newValue
-                            prefs?.edit()?.putBoolean("daily_reminder", newValue)?.apply()
+                            reminderEnabled = !reminderEnabled
+                            prefs.edit()
+                                .putBoolean("daily_reminder", reminderEnabled)
+                                .apply()
                         }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Notifications,
+                        Icons.Outlined.Notifications,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = Purple
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Pengingat Harian",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Ingatkan kegiatan dan tugas yang belum selesai",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Spacer(Modifier.width(14.dp))
+
+                    Text(
+                        "Notifikasi",
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp
+                    )
+
                     Switch(
                         checked = reminderEnabled,
-                        onCheckedChange = { newValue ->
-                            reminderEnabled = newValue
-                            prefs?.edit()?.putBoolean("daily_reminder", newValue)?.apply()
-                        }
+                        onCheckedChange = {
+                            reminderEnabled = it
+                            prefs.edit()
+                                .putBoolean("daily_reminder", it)
+                                .apply()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = Purple
+                        )
                     )
                 }
             }
 
-            SettingsSectionHeader(title = "Tentang Aplikasi")
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                )
-            ) {
+            // BAHASA
+            SettingsHeader("Preferensi")
+
+            SettingsCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                    Text(
+                        "🌐",
+                        fontSize = 20.sp
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Spacer(Modifier.width(14.dp))
+
+                    Text(
+                        "Bahasa",
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp
+                    )
+
+                    Text(
+                        "Indonesia  ›",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+
+            // DATA
+            SettingsHeader("Data")
+
+            SettingsCard {
+                SettingsMenuItem(
+                    icon = "☁",
+                    title = "Backup Data",
+                    onClick = { showBackupDialog = true }
+                )
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+
+                SettingsMenuItem(
+                    icon = "▤",
+                    title = "Hapus Data",
+                    onClick = { showDeleteDialog = true },
+                    danger = true
+                )
+            }
+
+            // TENTANG
+            SettingsHeader("Tentang")
+
+            SettingsCard {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = Purple
+                    )
+
+                    Spacer(Modifier.width(14.dp))
+
                     Column {
                         Text(
-                            text = "Daynote v1.0.0",
-                            style = MaterialTheme.typography.titleMedium
+                            "Daynote",
+                            fontWeight = FontWeight.SemiBold
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Aplikasi untuk mengelola kegiatan, tugas, dan catatan ide harian.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Versi 1.0.0",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp
                         )
                     }
                 }
             }
+
+            Spacer(Modifier.height(12.dp))
         }
+    }
+
+    // DIALOG BACKUP
+    if (showBackupDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackupDialog = false },
+            title = { Text("Backup Data") },
+            text = {
+                Text("Fitur backup data belum tersedia.")
+            },
+            confirmButton = {
+                TextButton(onClick = { showBackupDialog = false }) {
+                    Text("Mengerti")
+                }
+            }
+        )
+    }
+
+    // DIALOG HAPUS DATA
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Hapus Data?") },
+            text = {
+                Text("Fitur penghapusan data belum diaktifkan.")
+            },
+            confirmButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Mengerti")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 }
 
 @Composable
-private fun SettingsSectionHeader(title: String) {
+private fun SettingsHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 4.dp)
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = Purple
     )
 }
 
 @Composable
-private fun ThemeOptionRow(
-    icon: ImageVector,
+private fun SettingsCard(
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                RoundedCornerShape(14.dp)
+            ),
+        content = content
+    )
+}
+
+@Composable
+private fun ThemeButton(
     title: String,
-    subtitle: String,
     selected: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .background(
+                if (selected) Purple else Color.Transparent,
+                RoundedCornerShape(10.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 11.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = title,
+            color = if (selected) Color.White
+            else MaterialTheme.colorScheme.onSurface,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun SettingsMenuItem(
+    icon: String,
+    title: String,
+    onClick: () -> Unit,
+    danger: Boolean = false
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
+        Text(
+            text = icon,
+            fontSize = 19.sp,
+            color = if (danger) MaterialTheme.colorScheme.error else Purple
         )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        RadioButton(
-            selected = selected,
-            onClick = onClick
-        )
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-private fun SettingsScreenLightPreview() {
-    DaynoteTheme(themeMode = ThemeMode.LIGHT) {
-        SettingsScreen(
-            currentThemeMode = ThemeMode.LIGHT,
-            onThemeModeSelected = {},
-            onNavigateBack = {}
-        )
-    }
-}
+        Spacer(Modifier.width(14.dp))
 
-@Preview(showBackground = true)
-@Composable
-private fun SettingsScreenDarkPreview() {
-    DaynoteTheme(themeMode = ThemeMode.DARK) {
-        SettingsScreen(
-            currentThemeMode = ThemeMode.DARK,
-            onThemeModeSelected = {},
-            onNavigateBack = {}
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            fontSize = 14.sp,
+            color = if (danger) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            "›",
+            fontSize = 20.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

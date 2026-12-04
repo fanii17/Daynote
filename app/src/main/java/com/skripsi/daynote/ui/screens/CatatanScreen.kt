@@ -1,4 +1,3 @@
-
 package com.skripsi.daynote.ui.screens
 
 import androidx.compose.foundation.layout.*
@@ -7,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,8 +30,15 @@ fun CatatanScreen(
     )
 
     var pencarian by remember { mutableStateOf("") }
-    var catatanTerpilih by remember { mutableStateOf<com.skripsi.daynote.data.entity.Catatan?>(null) }
+    var tampilPencarian by remember { mutableStateOf(false) }
+
+    var catatanTerpilih by remember {
+        mutableStateOf<com.skripsi.daynote.data.entity.Catatan?>(null)
+    }
+
     var tampilDialogHapus by remember { mutableStateOf(false) }
+
+    val colors = MaterialTheme.colorScheme
 
     val daftarFilter = daftarCatatan.filter {
         it.judul.contains(pencarian, ignoreCase = true) ||
@@ -39,63 +46,88 @@ fun CatatanScreen(
     }
 
     Scaffold(
+        containerColor = colors.background,
+
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Catatan Ide",
+                        text = "Catatan",
                         style = MaterialTheme.typography.headlineSmall
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            tampilPencarian = !tampilPencarian
+                            if (!tampilPencarian) {
+                                pencarian = ""
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (tampilPencarian)
+                                Icons.Default.Close
+                            else
+                                Icons.Default.Search,
+                            contentDescription = "Cari Catatan"
+                        )
+                    }
+
+                    FilledIconButton(
+                        onClick = onTambahCatatan,
+                        modifier = Modifier.size(42.dp),
+                        shape = RoundedCornerShape(50),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Tambah Catatan"
+                        )
+                    }
                 }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onTambahCatatan,
-                containerColor = MaterialTheme.colorScheme.primary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Tambah Catatan"
-                )
-            }
         }
     ) { padding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp)
         ) {
-            OutlinedTextField(
-                value = pencarian,
-                onValueChange = { pencarian = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Cari catatan...") },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Cari"
-                    )
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp)
-            )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            // KOLOM PENCARIAN
+            if (tampilPencarian) {
+                OutlinedTextField(
+                    value = pencarian,
+                    onValueChange = { pencarian = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text("Cari catatan...")
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = null
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp)
+                )
 
-            Text(
-                text = "Semua Catatan",
-                style = MaterialTheme.typography.titleMedium
-            )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
+            // DAFTAR CATATAN
             if (daftarFilter.isEmpty()) {
+
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                        .fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -103,20 +135,27 @@ fun CatatanScreen(
                             "Catatan tidak ditemukan"
                         else
                             "Belum ada catatan.\nTekan + untuk membuat catatan baru.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
+
             } else {
+
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 90.dp)
+                    contentPadding = PaddingValues(
+                        top = 8.dp,
+                        bottom = 90.dp
+                    )
                 ) {
+
                     items(
                         items = daftarFilter,
                         key = { it.id }
                     ) { catatan ->
+
                         CatatanItem(
                             catatan = catatan,
                             onClick = {
@@ -136,7 +175,9 @@ fun CatatanScreen(
         }
     }
 
+    // DIALOG HAPUS
     if (tampilDialogHapus && catatanTerpilih != null) {
+
         AlertDialog(
             onDismissRequest = {
                 tampilDialogHapus = false
@@ -154,6 +195,7 @@ fun CatatanScreen(
                         catatanTerpilih?.let {
                             viewModel.deleteCatatan(it)
                         }
+
                         tampilDialogHapus = false
                         catatanTerpilih = null
                     }
