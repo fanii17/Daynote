@@ -18,11 +18,14 @@ import com.skripsi.daynote.navigation.DaynoteNavGraph
 import com.skripsi.daynote.navigation.Screen
 import com.skripsi.daynote.ui.components.DaynoteBottomBar
 import com.skripsi.daynote.ui.theme.DaynoteTheme
+import com.skripsi.daynote.ui.theme.ThemeMode
 import com.skripsi.daynote.viewModel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
 
         setContent {
@@ -33,7 +36,12 @@ class MainActivity : ComponentActivity() {
                 themeMode = settingsState.themeMode,
                 dynamicColor = settingsState.dynamicColor
             ) {
-                DaynoteApp(settingsViewModel = settingsViewModel)
+                DaynoteApp(
+                    currentThemeMode = settingsState.themeMode,
+                    onThemeModeSelected = { selectedMode ->
+                        settingsViewModel.setThemeMode(selectedMode)
+                    }
+                )
             }
         }
     }
@@ -41,15 +49,20 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun DaynoteApp(
-    settingsViewModel: SettingsViewModel
+    currentThemeMode: ThemeMode,
+    onThemeModeSelected: (ThemeMode) -> Unit
 ) {
     val navController = rememberNavController()
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showBottomBar = currentRoute == null || currentRoute in Screen.bottomBarRoutes
+
+    val showBottomBar =
+        currentRoute == null || currentRoute in Screen.bottomBarRoutes
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+
         bottomBar = {
             if (showBottomBar) {
                 DaynoteBottomBar(
@@ -58,10 +71,13 @@ fun DaynoteApp(
                 )
             }
         }
+
     ) { innerPadding ->
+
         DaynoteNavGraph(
             navController = navController,
-            settingsViewModel = settingsViewModel,
+            currentThemeMode = currentThemeMode,
+            onThemeModeSelected = onThemeModeSelected,
             modifier = Modifier.padding(innerPadding)
         )
     }
