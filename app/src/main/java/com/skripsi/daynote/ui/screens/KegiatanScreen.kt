@@ -1,102 +1,138 @@
-
 package com.skripsi.daynote.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.skripsi.daynote.data.entity.Kegiatan
 import com.skripsi.daynote.ui.components.KegiatanItem
 
-data class Kegiatan(
-    val nama: String,
-    val deskripsi: String,
-    val selesai: Boolean
-)
+private val SageGreen = Color(0xFF52785F)
 
 @Composable
 fun KegiatanScreen(
     daftarKegiatan: List<Kegiatan>,
-    onStatusChanged: (Int, Boolean) -> Unit,
-    onDelete: (Int) -> Unit,
-    onEdit: (Int) -> Unit,
+    onStatusChanged: (Kegiatan, Boolean) -> Unit,
+    onDelete: (Kegiatan) -> Unit,
+    onEdit: (Kegiatan) -> Unit,
+    onTambahClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val kegiatanAktif = daftarKegiatan.withIndex()
-        .filter { !it.value.selesai }
+    val kegiatanAktif = daftarKegiatan.filter {
+        it.status != "Selesai"
+    }
 
-    val kegiatanSelesai = daftarKegiatan.withIndex()
-        .filter { it.value.selesai }
+    val kegiatanSelesai = daftarKegiatan.filter {
+        it.status == "Selesai"
+    }
 
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            Text(
-                text = "Kegiatan Aktif",
-                color = Color(0xFF52785F)
-            )
-        }
+    Box(modifier = modifier.fillMaxSize()) {
 
-        if (kegiatanAktif.isEmpty()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                top = 16.dp,
+                bottom = 90.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+
             item {
-                Text("Tidak ada kegiatan aktif.")
+                Text(
+                    text = "Kegiatan Aktif (${kegiatanAktif.size})",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SageGreen
+                )
+            }
+
+            if (kegiatanAktif.isEmpty()) {
+                item {
+                    Text("Tidak ada kegiatan aktif.")
+                }
+            }
+
+            items(
+                items = kegiatanAktif,
+                key = { it.id }
+            ) { kegiatan ->
+
+                KegiatanItem(
+                    nama = kegiatan.namaKegiatan,
+                    deskripsi = "${kegiatan.tanggal} • ${kegiatan.jamMulai} - ${kegiatan.jamSelesai}",
+                    selesai = false,
+                    onStatusChanged = {
+                        onStatusChanged(kegiatan, it)
+                    },
+                    onDelete = {
+                        onDelete(kegiatan)
+                    },
+                    onEdit = {
+                        onEdit(kegiatan)
+                    }
+                )
+            }
+
+            item {
+                Text(
+                    text = "Kegiatan Selesai (${kegiatanSelesai.size})",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SageGreen,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            if (kegiatanSelesai.isEmpty()) {
+                item {
+                    Text("Belum ada kegiatan yang selesai.")
+                }
+            }
+
+            items(
+                items = kegiatanSelesai,
+                key = { it.id }
+            ) { kegiatan ->
+
+                KegiatanItem(
+                    nama = kegiatan.namaKegiatan,
+                    deskripsi = "${kegiatan.tanggal} • ${kegiatan.jamMulai} - ${kegiatan.jamSelesai}",
+                    selesai = true,
+                    onStatusChanged = {
+                        onStatusChanged(kegiatan, it)
+                    },
+                    onDelete = {
+                        onDelete(kegiatan)
+                    },
+                    onEdit = {
+                        onEdit(kegiatan)
+                    }
+                )
             }
         }
 
-        items(kegiatanAktif) { item ->
-            KegiatanItem(
-                nama = item.value.nama,
-                deskripsi = item.value.deskripsi,
-                selesai = item.value.selesai,
-                onStatusChanged = {
-                    onStatusChanged(item.index, it)
-                },
-                onDelete = {
-                    onDelete(item.index)
-                },
-                onEdit = {
-                    onEdit(item.index)
-                }
+        Button(
+            onClick = onTambahClick,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = SageGreen
             )
-        }
-
-        item {
-            Text(
-                text = "Kegiatan Selesai",
-                color = Color(0xFF52785F),
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-
-        if (kegiatanSelesai.isEmpty()) {
-            item {
-                Text("Belum ada kegiatan yang selesai.")
-            }
-        }
-
-        items(kegiatanSelesai) { item ->
-            KegiatanItem(
-                nama = item.value.nama,
-                deskripsi = item.value.deskripsi,
-                selesai = item.value.selesai,
-                onStatusChanged = {
-                    onStatusChanged(item.index, it)
-                },
-                onDelete = {
-                    onDelete(item.index)
-                },
-                onEdit = {
-                    onEdit(item.index)
-                }
-            )
+        ) {
+            Text("+ Tambah Kegiatan")
         }
     }
 }

@@ -2,6 +2,7 @@ package com.skripsi.daynote.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+<<<<<<< HEAD
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +16,19 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
+=======
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+<<<<<<< HEAD
 import com.skripsi.daynote.data.entity.Catatan
 import com.skripsi.daynote.data.entity.Kegiatan
 import com.skripsi.daynote.data.entity.Tugas
@@ -32,6 +47,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+=======
+import com.skripsi.daynote.data.entity.Kegiatan
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 
 private val Cream = Color(0xFFFAF8F2)
 private val Sage = Color(0xFF82977A)
@@ -41,6 +59,7 @@ private val SoftBorder = Color(0xFFECEDE6)
 
 @Composable
 fun HomeScreen(
+<<<<<<< HEAD
     uiState: HomeUiState,
     userName: String,
     isSignedIn: Boolean,
@@ -74,6 +93,22 @@ fun HomeScreen(
     )
 
     LazyColumn(
+=======
+    daftarKegiatan: List<Kegiatan>,
+    modifier: Modifier = Modifier
+) {
+    val total = daftarKegiatan.size
+
+    val selesai = daftarKegiatan.count {
+        it.status == "Selesai"
+    }
+
+    val aktif = daftarKegiatan.count {
+        it.status != "Selesai"
+    }
+
+    Column(
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
         modifier = modifier
             .fillMaxSize()
             .background(Cream),
@@ -85,6 +120,7 @@ fun HomeScreen(
             if (compactMode) 14.dp else 18.dp
         )
     ) {
+<<<<<<< HEAD
         // HEADER
         item {
             Row(
@@ -93,6 +129,17 @@ fun HomeScreen(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(greeting, color = Muted)
+=======
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "🌿 Daynote",
+                style = MaterialTheme.typography.titleLarge,
+                color = SageGreen
+            )
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 
                     Text(
                         text = if (isSignedIn) firstName else "Pengguna",
@@ -126,6 +173,7 @@ fun HomeScreen(
             }
         }
 
+<<<<<<< HEAD
         // STATISTIK
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -163,10 +211,42 @@ fun HomeScreen(
                     caption = "Catatan tersimpan",
                     icon = Icons.Default.Edit,
                     modifier = Modifier.weight(1f)
+=======
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = SoftGreen
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Ringkasan Kegiatan",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = DarkText
+                )
+
+                Text(
+                    text = "Total Kegiatan: $total",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Text(
+                    text = "Kegiatan Aktif: $aktif",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+
+                Text(
+                    text = "Kegiatan Selesai: $selesai",
+                    style = MaterialTheme.typography.bodyLarge
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
                 )
             }
         }
 
+<<<<<<< HEAD
         // KARTU MOTIVASI DAN TAMBAH TUGAS
         item {
             Card(
@@ -609,4 +689,14 @@ private fun NoteHomeCard(
             }
         }
     }
+=======
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Tetap produktif dan selesaikan kegiatanmu!",
+            style = MaterialTheme.typography.bodyMedium,
+            color = DarkText
+        )
+    }
+>>>>>>> 1fefd3c473a3ec46d635ceb2d240b8b4a3a2a61a
 }
